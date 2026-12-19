@@ -4,7 +4,8 @@
   const counter = 114488135; // Public website only.
   if (location.origin !== origin || window.parent === window) return;
   const pages = new Set(['/', '/cats.html', '/dogs.html', '/guide.html', '/install.html', '/records.html',
-    '/backup.html', '/update.html', '/troubleshooting.html', '/privacy.html', '/terms.html', '/offer.html']);
+    '/backup.html', '/update.html', '/troubleshooting.html', '/privacy.html', '/terms.html', '/offer.html',
+    '/kalkulyator-beremennosti-koshki.html', '/kalkulyator-beremennosti-sobaki.html', '/kalendar-techek.html', '/kalkulyator-okrasov-koshek.html', '/grafik-vakcinacii.html', '/kalendar-vyazok.html']);
   const referrers = new Map([['vk','https://vk.ru/'], ['telegram','https://t.me/'], ['max','https://max.ru/'],
     ['facebook','https://www.facebook.com/'], ['google','https://www.google.com/'], ['yandex','https://yandex.ru/']]);
   const bookGoals = new Set(['site_open_cats', 'site_open_dogs']);

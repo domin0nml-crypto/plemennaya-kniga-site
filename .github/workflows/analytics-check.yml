@@ -23,4 +23,4 @@ jobs:
         env:
           CANDIDATE: ${{ github.event.pull_request.head.sha }}
       - run: node --check pregnancy-calculator.js && node --check assets/site-statistics.js && node --check assets/statistics-frame.js
-      - run: node --test tests/*.test.js
+      - run: node --test tests/*.test.js tests/*.test.cjs
