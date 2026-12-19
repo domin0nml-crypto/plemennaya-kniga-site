@@ -24,7 +24,9 @@
 
   function readChoice() {
     try {
-      const value = JSON.parse(localStorage.getItem(choiceKey))?.choice;
+      const saved = JSON.parse(localStorage.getItem(choiceKey));
+      const value = saved?.choice;
+      if (value === 'allow' && saved.scope !== 2) return null;
       return value === 'allow' || value === 'decline' ? value : null;
     } catch { return null; }
   }
@@ -103,7 +105,7 @@
   panel.className = 'site-statistics-panel';
   panel.setAttribute('aria-labelledby', 'site-statistics-title');
   panel.innerHTML = '<strong id="site-statistics-title">Разрешить статистику сайта?</strong>' +
-    '<p>Яндекс Метрика помогает понять, какие инструкции читают заводчики и какую книгу открывают. С вашего разрешения Яндекс получит технические данные о посещении и сможет использовать cookie. <a href="/privacy.html#metrics">Подробнее о данных</a></p>' +
+    '<p>Яндекс Метрика учитывает источник и рекламную кампанию, прокрутку, интерес к функциям и Pro, чтение инструкций, использование калькулятора без дат и результатов и переходы в книги. С вашего разрешения Яндекс получит технические данные о посещении и сможет использовать cookie. <a href="/privacy.html#metrics">Подробнее о данных</a></p>' +
     '<p data-choice-status></p><div class="site-statistics-actions"><button type="button" data-allow>Разрешить статистику</button><button type="button" data-decline>Без статистики</button></div>';
   const allow = panel.querySelector('[data-allow]');
   function show(visible) {
@@ -118,7 +120,7 @@
   }
   function choose(value) {
     choice = value;
-    try { localStorage.setItem(choiceKey, JSON.stringify({choice:value, date:new Date().toISOString()})); } catch { /* Still applies until the page closes. */ }
+    try { localStorage.setItem(choiceKey, JSON.stringify({choice:value, scope:2, date:new Date().toISOString()})); } catch { if (value === 'decline') { try { localStorage.removeItem(choiceKey); } catch {} } }
     apply();
     if (openedFromSettings) settings.focus();
     openedFromSettings = false;
