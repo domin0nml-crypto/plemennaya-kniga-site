@@ -8,7 +8,7 @@
   const referrers = new Map([['vk','https://vk.ru/'], ['telegram','https://t.me/'], ['max','https://max.ru/'],
     ['facebook','https://www.facebook.com/'], ['google','https://www.google.com/'], ['yandex','https://yandex.ru/']]);
   const bookGoals = new Set(['site_open_cats', 'site_open_dogs']);
-  const engagement = new Set(['site_scroll_50','site_scroll_90','site_features','site_pro_view']);
+  const engagement = new Set(['site_scroll_50','site_scroll_90','site_features','site_pro_view','site_pregnancy_calc']);
   const pageGoals = new Map([['/guide.html','site_guides'], ['/install.html','site_install_guide']]);
   window.addEventListener('message', function connect(event) {
     const data = event.data;

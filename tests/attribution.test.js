@@ -27,12 +27,14 @@ function run(host,page,query){
  events.scroll();events.scroll()
  parent.scrollY=1490
  events.scroll();events.scroll()
+ events['breedbook-pregnancy-calculated']({detail:'PRIVATE'})
+ events['breedbook-pregnancy-calculated']({})
  const calls=Array.from(frame.ym.a,x=>Array.from(x))
  assert.equal(scripts.length,1);assert.equal(calls[0][0],diary?114479972:114488135)
  assert.doesNotMatch(JSON.stringify(calls),/PRIVATE|SECRET|TEST123/)
  click('decline');assert.ok(children[1].removed)
  const goals=calls.filter(a=>a[1]==='reachGoal').map(a=>a[2])
- assert.deepEqual(goals,page==='pro.html'?['site_pro_view','site_scroll_50','site_scroll_90']:['site_features','site_scroll_50','site_scroll_90'])
+ assert.deepEqual(goals,page==='pro.html'?['site_pro_view','site_scroll_50','site_scroll_90']:['site_features','site_scroll_50','site_scroll_90','site_pregnancy_calc'])
  assert.equal(calls.filter(a=>a[1]==='hit').length,1)
  const hit=calls.find(a=>a[1]==='hit')
  return hit[2]

@@ -25,7 +25,7 @@
     detail.textContent = note;
   }
 
-  function update() {
+  function update(event) {
     const dates = widget.querySelectorAll('input[type="date"]');
     for (const input of dates) {
       input.removeAttribute('aria-invalid');
@@ -47,6 +47,8 @@
       show('Проверьте даты вязок', 'Последняя вязка указана раньше первой');
       return;
     }
+    if (event?.type === 'input' && (first.value || ovulation?.value))
+      window.dispatchEvent(new Event('breedbook-pregnancy-calculated'));
     if (ovulation && ovulation.value) {
       show('Ориентир по овуляции', dateAfter(ovulation, 63),
         'Ориентировочный период щенения — с ' + dateAfter(ovulation, 61) + ' по ' + dateAfter(ovulation, 65) + '.');

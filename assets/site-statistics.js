@@ -35,6 +35,7 @@
     port.postMessage(name);
     observed.add(name);
   }
+  window.addEventListener('breedbook-pregnancy-calculated', () => record('site_pregnancy_calc'));
   function section() {
     if (choice !== 'allow' || navigator.onLine === false || !port) return;
     if (['/cats.html','/dogs.html'].includes(page) && location.hash === '#pro') record('site_pro_view');
