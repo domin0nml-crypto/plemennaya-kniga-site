@@ -1,0 +1,26 @@
+name: Проверка аналитики breedbook.ru
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'assets/**'
+      - '*.html'
+      - 'pregnancy-calculator.js'
+      - 'tests/**'
+      - '.github/workflows/analytics-check.yml'
+permissions:
+  contents: read
+jobs:
+  analytics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - run: test "$(git rev-parse HEAD)" = "$CANDIDATE"
+        env:
+          CANDIDATE: ${{ github.event.pull_request.head.sha }}
+      - run: node --check pregnancy-calculator.js && node --check assets/site-statistics.js && node --check assets/statistics-frame.js
+      - run: node --test tests/*.test.js

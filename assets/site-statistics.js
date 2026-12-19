@@ -24,9 +24,40 @@
 
   function readChoice() {
     try {
-      const value = JSON.parse(localStorage.getItem(choiceKey))?.choice;
+      const saved = JSON.parse(localStorage.getItem(choiceKey));
+      const value = saved?.choice;
+      if (value === 'allow' && saved.scope !== 2) return null;
       return value === 'allow' || value === 'decline' ? value : null;
     } catch { return null; }
+  }
+  // Once per document. Do not retain activity while consent is absent.
+  const observed = new Set();
+  function record(name) {
+    if (choice !== 'allow' || navigator.onLine === false || !port || observed.has(name)) return;
+    port.postMessage(name);
+    observed.add(name);
+  }
+  window.addEventListener('breedbook-pregnancy-calculated', () => record('site_pregnancy_calc'));
+  function section() {
+    if (choice !== 'allow' || navigator.onLine === false || !port) return;
+    if (['/cats.html','/dogs.html'].includes(page) && location.hash === '#pro') record('site_pro_view');
+    if ((page === '/' && location.hash === '#benefits') || (['/cats.html','/dogs.html'].includes(page) && location.hash === '#functions')) record('site_features');
+  }
+  window.addEventListener('hashchange', section);
+  window.addEventListener('scroll', () => {
+    if (choice !== 'allow' || navigator.onLine === false || !port || window.scrollY <= 0) return;
+    const height = document.documentElement.scrollHeight;
+    if (height <= window.innerHeight) return;
+    const depth = (window.scrollY + window.innerHeight) / height;
+    if (depth >= 0.5) record('site_scroll_50');
+    if (depth >= 0.9) record('site_scroll_90');
+  }, {passive:true});
+  function campaign() {
+    const params = new URLSearchParams(location.search);
+    if (['utm_source','utm_medium','utm_campaign'].some(key => params.getAll(key).length !== 1)) return '';
+    if (params.get('utm_source') !== 'yandex' || params.get('utm_medium') !== 'cpc') return '';
+    const name = params.get('utm_campaign');
+    return ['breedbook_search_717701607', 'breedbook_rsya_717710136', 'breedbook_rsya_717710155'].includes(name) ? name : '';
   }
   function source() {
     const tag = new URLSearchParams(location.search).get('utm_source');
@@ -59,13 +90,14 @@
     next.src = '/assets/statistics-frame.html';
     next.onload = () => {
       if (next === frame && choice === 'allow' && navigator.onLine !== false) {
-        next.contentWindow.postMessage({type:'breedbook-site-visit', page, source:source()}, origin, [channel.port2]);
+        next.contentWindow.postMessage({type:'breedbook-site-visit', page, source:source(), campaign:campaign()}, origin, [channel.port2]);
       }
     };
     frame = next;
     port = channel.port1;
     port.onmessage = event => { if (event.data === 'sent') finishNavigation?.(); };
     document.body.append(next);
+    section();
   }
 
   const panel = document.createElement('aside');
@@ -73,7 +105,7 @@
   panel.className = 'site-statistics-panel';
   panel.setAttribute('aria-labelledby', 'site-statistics-title');
   panel.innerHTML = '<strong id="site-statistics-title">Разрешить статистику сайта?</strong>' +
-    '<p>Яндекс Метрика помогает понять, какие инструкции читают заводчики и какую книгу открывают. С вашего разрешения Яндекс получит технические данные о посещении и сможет использовать cookie. <a href="/privacy.html#metrics">Подробнее о данных</a></p>' +
+    '<p>Яндекс Метрика учитывает источник и рекламную кампанию, прокрутку, интерес к функциям и Pro, чтение инструкций, использование калькулятора без дат и результатов и переходы в книги. С вашего разрешения Яндекс получит технические данные о посещении и сможет использовать cookie. <a href="/privacy.html#metrics">Подробнее о данных</a></p>' +
     '<p data-choice-status></p><div class="site-statistics-actions"><button type="button" data-allow>Разрешить статистику</button><button type="button" data-decline>Без статистики</button></div>';
   const allow = panel.querySelector('[data-allow]');
   function show(visible) {
@@ -88,7 +120,7 @@
   }
   function choose(value) {
     choice = value;
-    try { localStorage.setItem(choiceKey, JSON.stringify({choice:value, date:new Date().toISOString()})); } catch { /* Still applies until the page closes. */ }
+    try { localStorage.setItem(choiceKey, JSON.stringify({choice:value, scope:2, date:new Date().toISOString()})); } catch { if (value === 'decline') { try { localStorage.removeItem(choiceKey); } catch {} } }
     apply();
     if (openedFromSettings) settings.focus();
     openedFromSettings = false;
