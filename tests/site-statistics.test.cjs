@@ -53,9 +53,9 @@ function action(type, env) {
   env.document.fire('click', {target:{closest:()=>link}, defaultPrevented:false, button:0, ...type});
 }
 
-test('Все 12 публичных страниц предлагают выбор, проверочные файлы поисковиков остаются без счётчика', () => {
+test('Все 18 публичных страниц предлагают выбор, проверочные файлы поисковиков остаются без счётчика', () => {
   const pages = [...read('sitemap.xml').matchAll(/<loc>https:\/\/breedbook\.ru\/([^<]*)<\/loc>/g)].map(m=>m[1]||'index.html');
-  assert.equal(pages.length,12);
+  assert.equal(pages.length,18);
   for (const page of pages) {
     const html = read(page);
     assert.equal((html.match(/src="assets\/site-statistics\.js"/g)||[]).length,1,page);
