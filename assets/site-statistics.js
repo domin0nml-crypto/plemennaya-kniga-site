@@ -28,6 +28,34 @@
       return value === 'allow' || value === 'decline' ? value : null;
     } catch { return null; }
   }
+  // Once per document. Do not retain activity while consent is absent.
+  const observed = new Set();
+  function record(name) {
+    if (choice !== 'allow' || navigator.onLine === false || !port || observed.has(name)) return;
+    port.postMessage(name);
+    observed.add(name);
+  }
+  function section() {
+    if (choice !== 'allow' || navigator.onLine === false || !port) return;
+    if (['/cats.html','/dogs.html'].includes(page) && location.hash === '#pro') record('site_pro_view');
+    if ((page === '/' && location.hash === '#benefits') || (['/cats.html','/dogs.html'].includes(page) && location.hash === '#functions')) record('site_features');
+  }
+  window.addEventListener('hashchange', section);
+  window.addEventListener('scroll', () => {
+    if (choice !== 'allow' || navigator.onLine === false || !port || window.scrollY <= 0) return;
+    const height = document.documentElement.scrollHeight;
+    if (height <= window.innerHeight) return;
+    const depth = (window.scrollY + window.innerHeight) / height;
+    if (depth >= 0.5) record('site_scroll_50');
+    if (depth >= 0.9) record('site_scroll_90');
+  }, {passive:true});
+  function campaign() {
+    const params = new URLSearchParams(location.search);
+    if (['utm_source','utm_medium','utm_campaign'].some(key => params.getAll(key).length !== 1)) return '';
+    if (params.get('utm_source') !== 'yandex' || params.get('utm_medium') !== 'cpc') return '';
+    const name = params.get('utm_campaign');
+    return ['breedbook_search_717701607', 'breedbook_rsya_717710136', 'breedbook_rsya_717710155'].includes(name) ? name : '';
+  }
   function source() {
     const tag = new URLSearchParams(location.search).get('utm_source');
     if (tag && tags.has(tag.toLowerCase())) return tags.get(tag.toLowerCase());
@@ -59,13 +87,14 @@
     next.src = '/assets/statistics-frame.html';
     next.onload = () => {
       if (next === frame && choice === 'allow' && navigator.onLine !== false) {
-        next.contentWindow.postMessage({type:'breedbook-site-visit', page, source:source()}, origin, [channel.port2]);
+        next.contentWindow.postMessage({type:'breedbook-site-visit', page, source:source(), campaign:campaign()}, origin, [channel.port2]);
       }
     };
     frame = next;
     port = channel.port1;
     port.onmessage = event => { if (event.data === 'sent') finishNavigation?.(); };
     document.body.append(next);
+    section();
   }
 
   const panel = document.createElement('aside');
