@@ -38,6 +38,9 @@
     observed.add(name);
   }
   window.addEventListener('breedbook-pregnancy-calculated', () => record('site_pregnancy_calc'));
+  window.addEventListener('gift-goal', event => {
+    if (page === '/gift/' && ['gift_product','gift_checkout'].includes(event.detail)) record(event.detail);
+  });
   function section() {
     if (choice !== 'allow' || navigator.onLine === false || !port) return;
     if (['/cats.html','/dogs.html'].includes(page) && location.hash === '#pro') record('site_pro_view');
@@ -91,6 +94,7 @@
     next.onload = () => {
       if (next === frame && choice === 'allow' && navigator.onLine !== false) {
         next.contentWindow.postMessage({type:'breedbook-site-visit', page, source:source(), campaign:campaign()}, origin, [channel.port2]);
+        if (page === '/gift/') record('gift_view');
       }
     };
     frame = next;
