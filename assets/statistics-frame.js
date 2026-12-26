@@ -3,12 +3,13 @@
   const origin = 'https://breedbook.ru';
   const counter = 114488135; // Public website only.
   if (location.origin !== origin || window.parent === window) return;
-  const pages = new Set(['/', '/cats.html', '/dogs.html', '/guide.html', '/install.html', '/records.html',
+  const pages = new Set(['/gift/', '/', '/cats.html', '/dogs.html', '/guide.html', '/install.html', '/records.html',
     '/backup.html', '/update.html', '/troubleshooting.html', '/privacy.html', '/terms.html', '/offer.html']);
   const referrers = new Map([['vk','https://vk.ru/'], ['telegram','https://t.me/'], ['max','https://max.ru/'],
     ['facebook','https://www.facebook.com/'], ['google','https://www.google.com/'], ['yandex','https://yandex.ru/']]);
   const bookGoals = new Set(['site_open_cats', 'site_open_dogs']);
-  const engagement = new Set(['site_scroll_50','site_scroll_90','site_features','site_pro_view','site_pregnancy_calc']);
+  const engagement = new Set(['gift_view', 'gift_product', 'gift_checkout', 'gift_promo', 'gift_paid', 'gift_redeemed', 'gift_error',
+    'site_scroll_50','site_scroll_90','site_features','site_pro_view','site_pregnancy_calc']);
   const pageGoals = new Map([['/guide.html','site_guides'], ['/install.html','site_install_guide']]);
   window.addEventListener('message', function connect(event) {
     const data = event.data;
