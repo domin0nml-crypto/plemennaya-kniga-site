@@ -16,6 +16,8 @@
       for (const other of options) other.setAttribute('aria-pressed',String(option === other));
       current.textContent = option.dataset.product;
       icon.src = option.dataset.icon;
+      icon.alt = 'Новогодний сертификат — ' + option.dataset.product;
+      document.querySelector('#zoom').href = icon.src;
       action.href = option.dataset.checkout;
       activate.href = activationUrl(option.dataset.checkout);
       goal('gift_product');
