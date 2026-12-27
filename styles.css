@@ -179,3 +179,14 @@ h1{font-size:clamp(42px,5.8vw,77px);margin-bottom:25px}h2{font-size:clamp(31px,3
 
 
 .site-footer .seller-details{margin-top:16px;line-height:1.7}
+
+/* Keep long headings and wide legal tables inside the article. */
+.guide-banner h1,.inner-hero h1{overflow-wrap:anywhere;hyphens:auto}
+.guide-layout>.guide-content{max-width:100%;overflow-wrap:anywhere}
+.guide-table-wrap{max-width:100%}
+.guide-banner .install-jumps{margin:16px 0}
+.install-jumps a{display:inline-block;padding-block:6px}
+@media(max-width:480px){
+  .guide-banner h1{font-size:clamp(26px,7vw,33px)}
+  .guide-banner .guide-action-grid{gap:8px}
+}

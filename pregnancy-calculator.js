@@ -22,7 +22,7 @@
   function show(title, main, note = '') {
     label.textContent = title;
     value.textContent = main;
-    detail.textContent = note;
+    detail.textContent = note.replace(/г\.\.$/, 'г.');
   }
 
   function update(event) {
